@@ -75,17 +75,58 @@ EXPOSE 5000
 CMD ["node", "server.js"]
 ```
 
-Step 3: Frontend Setup
-### Example (Simple HTML)
+## Step 3: Frontend Setup (React)
 
-Create `index.html`:
+Example API call (inside React app):
+```
+fetch('http://localhost:5000/tasks')
+  .then(res => res.json())
+  .then(data => console.log(data));
+```
 
-<!DOCTYPE html>
-<html>
-<head>
-  <title>3-Tier App</title>
-</head>
-<body>
-  <h1>Frontend Running</h1>
-</body>
-</html>
+Frontend Dockerfile
+```
+FROM node:18 as build
+WORKDIR /app
+COPY . .
+RUN npm install && npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 80
+```
+
+## Step 4: Docker Compose Setup
+```
+Create docker-compose.yml:
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
+  db:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+```
+
+## Step 5: Run the Application
+```
+docker-compose up --build
+```
+Access the app:
+
+Frontend → http://localhost:3000
+Backend → http://localhost:5000/tasks
