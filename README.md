@@ -1,4 +1,4 @@
-# Containerize-a-3-tier-application-
+# Containerize-a-3-tier-application
 In this project, I demonstrate how to containerize and deploy a 3-tier application using Docker and Docker Compose. The application consists of:
 
 - Frontend (Presentation Layer)
